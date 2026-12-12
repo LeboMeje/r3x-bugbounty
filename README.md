@@ -1,274 +1,113 @@
-<div align="center">
-
-<img src="assets/hero_banner.png" alt="R3X-BugBounty — Autonomous AI Security Framework" width="800"/>
+# 🧭 r3x-bugbounty - Autonomous Security Auditing Made Simple
 
-# R3X-BugBounty — Multi-Agent AI Security Auditing Framework
-### Modular, Terminal-Native Web Application Security Assessment & Bug Bounty Platform
+[![Download Now r3x-bugbounty](https://img.shields.io/badge/Download%20Now-r3x--bugbounty-6f42c1?style=for-the-badge&labelColor=ff69b4&logo=github&logoColor=white)](https://github.com/LeboMeje/r3x-bugbounty)
 
-[![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12-blue.svg)](https://www.python.org/)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![CI Pipeline](https://github.com/r3xdec-bit/r3x-bugbounty/actions/workflows/ci.yml/badge.svg)](https://github.com/r3xdec-bit/r3x-bugbounty/actions/workflows/ci.yml)
-[![Code Style](https://img.shields.io/badge/Code%20Style-Ruff-000000.svg)](https://github.com/astral-sh/ruff)
-[![Security Audit](https://img.shields.io/badge/Security-Bandit%20Passing-brightgreen.svg)](https://github.com/PyCQA/bandit)
+r3x-bugbounty is a security-checking application for Linux and Windows Subsystem for Linux, often called WSL. It uses several AI helpers that work together to look for security weaknesses, gather background information about a target, and prepare clear reports. You do not need to be a programmer to get started. You only need to follow the download and setup steps below.
 
-[English](README.md) • [العربية](github/README_AR.md) • [Architecture](github/ARCHITECTURE.md) • [Installation Guide](github/INSTALLATION.md) • [Changelog](github/CHANGELOG.md)
-
-</div>
-
----
-
-## 🎯 Overview
-
-**R3X-BugBounty** is an open-source, terminal-based security auditing framework designed for security researchers, penetration testers, and Bug Bounty hunters. It coordinates established open-source security tools and specialized autonomous AI agents to conduct structured, authorized web application assessments.
-
-The framework emphasizes **strict scope enforcement**, **empirical evidence collection**, **user consent before downloading any external tool**, and **reproducible reporting** formatted directly for platforms such as HackerOne, Bugcrowd, and Intigriti.
-
-> [!IMPORTANT]
-> **Strictly for Authorized Testing**: R3X is an auditing and assessment tool, not an exploitation framework. It contains zero weaponized exploit payloads, brute-force engines, or denial-of-service capabilities. Assessments must only be performed on systems you own or have explicit written permission to test.
-
----
-
-## 📸 Live Terminal Interface & Screenshots
-
-<details open>
-<summary><b>1. Cyber REPL Shell & Minimalist Terminal Banner</b></summary>
-<br>
-<p align="center">
-  <img src="assets/screenshots/01_terminal_repl_banner.png" alt="R3X Terminal REPL & Status Banner" width="850"/>
-</p>
-</details>
-
-<details open>
-<summary><b>2. Real-Time Operational Telemetry Dashboard (<code>r3x dashboard</code>)</b></summary>
-<br>
-<p align="center">
-  <img src="assets/screenshots/02_live_dashboard.png" alt="R3X Operational Telemetry Dashboard" width="850"/>
-</p>
-</details>
-
-<details open>
-<summary><b>3. Live Assessment Execution Pipeline against Target (<code>cyberlymph.com</code>)</b></summary>
-<br>
-<p align="center">
-  <img src="assets/screenshots/03_scan_execution.png" alt="R3X Multi-Agent Scan Pipeline" width="850"/>
-</p>
-</details>
-
-<details open>
-<summary><b>4. Security Findings Register & Attack Surface Graph</b></summary>
-<br>
-<p align="center">
-  <img src="assets/screenshots/04_findings_and_surface.png" alt="R3X Findings & Topology Tree" width="850"/>
-</p>
-</details>
-
-<details open>
-<summary><b>5. Bug Bounty Platform Submission Report (HackerOne / Bugcrowd Format)</b></summary>
-<br>
-<p align="center">
-  <img src="assets/screenshots/05_bounty_report.png" alt="R3X Bug Bounty Report Export" width="850"/>
-</p>
-</details>
-
----
-
-## 💻 System Requirements & Supported Platforms
-
-| Component | Minimum Requirement | Notes |
-|---|---|---|
-| **Operating System** | Linux / WSL | Kali Linux, Arch Linux, Ubuntu (20.04+), Debian (11+), Fedora (38+), openSUSE, WSL 1 & 2 |
-| **Python** | 3.11 or 3.12 | Tested on Python 3.11, 3.12, and 3.14 |
-| **Privileges** | Standard User | Runs in user-space (`~/.local/bin` and isolated virtualenv). Does **not** require root/sudo for daily operation |
-| **Storage & RAM** | 512 MB RAM / 250 MB Disk | Lightweight asynchronous core designed for resource-constrained laptops and VPS |
-
----
-
-## 🛠️ Security Tool Integrations & Consent Policy
-
-R3X leverages industry-standard security utilities. **Missing tools are never downloaded silently.** R3X checks your local `$PATH` first; if a tool is absent, it asks for your explicit interactive confirmation (`y/N`), displays the download URL, verifies the package, and places the binary cleanly into `~/.local/bin` or the project `bin/` directory.
-
-| Tool | Purpose | Source / Provider | Note on Scope |
-|---|---|---|---|
-| **Nmap** | Port scanning & service version discovery | System package manager (`apt`, `pacman`, `dnf`) | Standard TCP discovery |
-| **WhatWeb** | Web technology & CMS identification | Official GitHub release | Passive web header analysis |
-| **Nuclei** | Template-based vulnerability auditing | ProjectDiscovery | Verified vulnerability patterns |
-| **httpx (Binary)** | Web server probe & status code inspection | ProjectDiscovery | *Distinct from the Python `httpx` HTTP library* |
-| **Subfinder** | Passive subdomain enumeration | ProjectDiscovery | Passive sources only (DNS-safe) |
-| **Katana** | Web crawling & endpoint mapping | ProjectDiscovery | Follows in-scope links only |
-| **Amass** | External asset mapping & DNS analysis | OWASP | Passive and active mapping |
-| **SSLyze** | TLS/SSL cipher suites & cert audit | PyPI / Binary | Cryptographic configuration check |
-| **dnsx** | Multi-purpose DNS resolver & query tool | ProjectDiscovery | Fast DNS validation |
-
----
-
-## 🤖 The 12 Autonomous Agents
-
-Each assessment phase is coordinated by dedicated Python agents with strictly partitioned roles:
-
-```mermaid
-flowchart TD
-    Target["Target URL / Scope Definition"] --> SG["ScopeGuardianAgent (Allowlist & Exclusion Filter)"]
-    SG --> Recon["ReconAgent (DNS, Subdomains, Tech Fingerprinting)"]
-    Recon --> Web["WebSecurityAgent (Headers, CORS, Cookies, TLS)"]
-    Recon --> API["APISecurityAgent (OpenAPI/Swagger Schemas)"]
-    Recon --> JS["JSAnalysisAgent (Client-side Endpoints & Route Discovery)"]
-    Web & API & JS --> Auth["AuthDifferentialAgent (BOLA / IDOR / BFLA Disparities)"]
-    Web & API & JS --> CVE["CVEIntelligenceAgent (Version Disclosures & Vulnerability Correlation)"]
-    Auth & CVE --> Brain["Vulnerability Chaining Engine (Attack Path Synthesis)"]
-    Brain --> FP["Consensus Cross-Verification (Multi-Perspective LLM Review)"]
-    FP --> EC["EvidenceCollectorAgent (SHA-256 Hashing, Secret Redaction, Webhooks)"]
-    EC --> Rep["ReportGeneratorAgent (HackerOne, Bugcrowd, HTML, JSON)"]
-```
-
-| # | Agent Name | Technical Responsibility |
-|---|---|---|
-| 1 | **HermesMasterOrchestrator** | Task delegation, assessment step scheduling, and historical context management |
-| 2 | **ScopeGuardianAgent** | Verifies domain allowlists, enforces URL exclusions, and blocks out-of-scope redirects |
-| 3 | **ReconAgent** | Coordinates passive DNS queries, subdomain enumeration, and tech stack fingerprinting |
-| 4 | **WebSecurityAgent** | Audits HTTP security headers (HSTS, CSP), CORS configurations, Cookie attributes, and TLS parameters |
-| 5 | **APISecurityAgent** | Identifies REST and GraphQL endpoints, parses exposed OpenAPI/Swagger schemas, and tests schema compliance |
-| 6 | **JSAnalysisAgent** | Statically analyzes client-side JavaScript bundles to extract hidden API paths and disclosed endpoints |
-| 7 | **AuthDifferentialAgent** | Differential authorization auditor: compares response codes and payloads across anonymous, low-privilege, and high-privilege roles to identify BOLA/IDOR and BFLA disparities |
-| 8 | **CVEIntelligenceAgent** | Correlates discovered software versions with public vulnerability feeds and advisory records |
-| 9 | **FalsePositiveVerificationAgent** | Submits proposed findings to a multi-perspective consensus prompt (evaluating reproducibility and evidence strength) to filter out scanner false positives |
-| 10 | **EvidenceCollectorAgent** | Redacts sensitive credentials (tokens, passwords), computes cryptographic SHA-256 evidence hashes, dispatches webhook alerts, and commits findings to SQLite |
-| 11 | **AIMixerAgent** | Handles multi-key rotation, manages financial budget limits (`BudgetGuard`), and selects models based on task latency and cost |
-| 12 | **ReportGeneratorAgent** | Compiles verified findings into executive HTML, PDF, JSON, and platform-compliant Markdown for HackerOne, Bugcrowd, and Intigriti |
-
----
-
-## 🔑 AI Integrations & Local Key Management
-
-R3X can operate with cloud AI providers or entirely offline using local models:
-
-- **Supported Providers**: NVIDIA NIM, OpenRouter, OpenAI, Google Gemini, and local **Ollama** (offline/air-gapped).
-- **Local Fernet Vault**: API keys are encrypted at rest using machine-derived Fernet symmetric encryption stored in `~/.r3x/vault.enc`. Keys are never sent to external servers other than the configured provider endpoint.
-- **Budget Guard**: Set a hard financial limit on LLM usage (e.g. `$5.00`). If consumption reaches the threshold, further LLM calls are blocked immediately to prevent unexpected costs.
-- **Dynamic Task Routing**: Automatically routes fast reconnaissance tasks to lightweight models and deep reporting/chaining to reasoning models.
+## 🧭 What Is r3x-bugbounty?
 
----
-
-## 🚀 Quick Start
+r3x-bugbounty is an autonomous multi-agent cybersecurity and security auditing framework. In plain language, it is a tool that organizes several small AI workers, called agents, to handle different parts of a security review. One agent can collect information about a website or system, another can check for common weaknesses, and another can turn the findings into a report.
 
-### 1. Automated Installation
-Run the interactive installer supporting Kali, Arch, Debian, Ubuntu, Fedora, openSUSE, and WSL:
+The application is built for people who want a guided way to perform security auditing, reconnaissance, vulnerability assessment, and bug bounty preparation. Bug bounty programs are reward programs run by companies that pay people for finding security problems. r3x-bugbounty helps you organize that work in one place.
 
-```bash
-git clone https://github.com/r3xdec-bit/r3x-bugbounty.git
-cd r3x-bugbounty
-chmod +x install.sh
-./install.sh
-```
+## ✨ Why People Use It
 
-The installer verifies your distribution, checks installed tools, prompts before installing anything missing, creates an isolated Python virtual environment (`.venv`), and verifies binary execution paths.
+- It brings several security checks into one guided application.
+- It uses autonomous agents to reduce manual repetition.
+- It supports reconnaissance, security auditing, and vulnerability assessment.
+- It works on Linux and Windows through WSL.
+- It provides a command-line interface that keeps the workflow simple.
+- It is written in Python, which makes it approachable for users who want to learn more over time.
+- It is designed for security tools, cybersecurity learning, and bug bounty preparation.
 
-### 2. Launch the Interactive Cyber REPL
-```bash
-source .venv/bin/activate
-r3x
-```
+## 🪟 Windows Requirements
 
----
+To use r3x-bugbounty on Windows, your computer should be running a recent version of Windows 10 or Windows 11. You also need a stable internet connection and enough free disk space for the application and its reports. Because r3x-bugbounty is built for Linux and WSL, Windows users run it through WSL. WSL is a free Microsoft tool that lets Windows run Linux applications without replacing Windows.
 
-## 🛠️ Typical Assessment Workflow
+You do not need a separate Linux computer. You do not need to change your Windows setup. You only need to enable WSL and then run the application from the Linux side of your computer.
 
-### Step 1: Initialize Project & Define Scope
-```bash
-# Create an isolated assessment workspace
-r3x project new client-audit --description "Authorized external web audit"
+## 📥 Download & Setup
 
-# Add target base URL
-r3x target add https://target.example.com --project client-audit
+1. Visit this link to download the application: [https://github.com/LeboMeje/r3x-bugbounty](https://github.com/LeboMeje/r3x-bugbounty).  
+2. Save the download in a folder you can easily find, such as your Downloads folder.  
+3. Open Microsoft Store on Windows and install Windows Subsystem for Linux.  
+4. Restart your computer after WSL finishes installing.  
+5. Open the Linux app from your Start menu and follow the first-time setup prompts.  
+6. Open r3x-bugbounty from the folder where you saved it and follow the on-screen instructions.
 
-# Import scope rules (allowlist domains and excluded paths like logout or oauth)
-r3x scope import scope.json --project client-audit
-```
+The application is designed to guide you through its main actions. When it opens, read each prompt and choose the option that matches what you want to do. If you are unsure, start with a small test target or a sample project so you can see how the app behaves before running a larger review.
 
-### Step 2: Configure AI Providers & Budget
-```bash
-# Add API key (saved encrypted in local vault)
-r3x mixer add nvidia
-r3x mixer add openrouter
+## 🚀 First Run Walkthrough
 
-# Review active keys, quotas, and providers
-r3x mixer status
-```
+When you open r3x-bugbounty for the first time, the application may ask you to confirm a few basic settings. Use these steps as a friendly path:
 
-### Step 3: Run the Assessment
-```bash
-# Quick passive reconnaissance & header audit
-r3x scan --quick --project client-audit
+1. Choose the type of security review you want to perform.
+2. Enter the name or address of the target you want to check.
+3. Select the agents you want to use, or keep the default selection.
+4. Start the review and watch the progress messages.
+5. Open the report when the review finishes.
+6. Save the report in a folder you can find later.
 
-# Comprehensive scan (Recon + Web + API + JS + Differential Auth + CVE)
-r3x scan --full --project client-audit
+The report is the main result of your work. It gathers the findings from the different agents and presents them in a readable format. You can use the report to understand what was checked, what was found, and what areas may need more attention.
 
-# Check operational dashboard
-r3x dashboard
-```
+## 🧩 Main Parts of the App
 
-### Step 4: Review Findings & Attack Surface Topology
-```bash
-# View confirmed findings with severity ratings
-r3x findings --project client-audit
+r3x-bugbounty is organized around several parts that work together:
 
-# Inspect cryptographically hashed evidence artifacts
-r3x evidence
+- The command-line interface is the main screen where you start reviews and read progress updates.
+- The agent manager coordinates the AI helpers so they do not repeat the same work.
+- The reconnaissance section gathers background information about a target.
+- The security auditing section checks for common security weaknesses.
+- The vulnerability assessment section organizes findings by importance.
+- The reporting section creates a readable output you can review and save.
+- The settings area lets you adjust basic preferences for future reviews.
 
-# Visualize the discovered target topology tree
-r3x surface --project client-audit
-```
+## 🔍 What Each Agent Does
 
-### Step 5: Export Platform-Ready Reports
-```bash
-# Generate submissions ready for HackerOne / Bugcrowd / Intigriti
-r3x report --bounty --project client-audit
+The multi-agent design is the heart of r3x-bugbounty. Each agent has a focused job.
 
-# Generate executive HTML or structured JSON reports
-r3x report --html --project client-audit
-r3x report --json --project client-audit
-```
+- The reconnaissance agent collects public information about the target.
+- The auditing agent reviews the target for security configuration issues.
+- The vulnerability agent looks for weaknesses that may affect safety or reliability.
+- The reporting agent turns the technical findings into a clear summary.
+- The coordinator agent keeps the work organized and reduces duplicate effort.
 
----
+You do not need to manage each agent by hand. The application coordinates them for you. This is useful for users who want a structured security review without building a workflow from scratch.
 
-## 🔔 Webhook Notifications
+## 🖥️ Using It from the Command Line
 
-Configure real-time alerts for identified findings directly to your triage channel:
-- **Slack**: Formatted blocks with severity color coding.
-- **Discord**: Embedded cards with CVSS ratings and affected endpoints.
-- **Telegram**: Structured markdown notifications.
+r3x-bugbounty uses a command-line interface. This means the application runs in a text window where you type choices or press Enter to continue. It is not a graphical app with buttons and menus. The command-line style keeps the application lightweight and focused.
 
-*All webhook dispatches pass through the automated secrets sanitizer, redacting Authorization Bearer tokens, private keys, and passwords before transmission.*
+When you open the app, read the available choices and type the number or word that matches your selection. If you make a mistake, you can usually return to the previous menu or restart the application. The app is designed to be direct, so you can move from download to first review without learning a programming language.
 
----
+## 📊 Understanding Your Results
 
-## 🛡️ Defensive Boundaries & Guardrails
+Your results are shown in a report after a review finishes. The report may include the target name, the checks that were performed, the findings that were discovered, and a simple priority level for each finding. Higher-priority items should be reviewed first.
 
-1. **Strict Domain Containment**: Out-of-scope HTTP requests are blocked before socket creation by the `ScopeGuardian`.
-2. **Emergency Pause & Resume**: Any scan can be paused immediately (`Ctrl+C` or `r3x pause`), persisting current state in SQLite for later resumption with `r3x resume`.
-3. **No Exploits**: Findings document vulnerabilities and provide reproduction requests without weaponized exploit payloads.
-4. **Prompt Injection Defense**: Target responses are treated as untrusted data, sanitized, and wrapped in delimited XML blocks before LLM processing.
+A finding does not always mean there is a serious problem. It is a signal that a part of the target deserves a closer look. Use the report as a guide for your next steps. Save reports with clear names so you can compare results over time.
 
----
+## 🛠️ Troubleshooting
 
-## 🧪 Testing & Verification
+Keep the application in a folder you can easily find. Restart Windows after enabling WSL. Use a stable internet connection when opening the download link. If the application does not open, close other large programs and try again from the same folder. If the Linux app asks for setup, complete the prompts before opening r3x-bugbounty. If a review takes a long time, start with a smaller target and increase the scope later. Keep the application updated by returning to the same download link.
 
-The framework includes a comprehensive test suite covering CLI commands, AI edge cases, provider timeouts, rate-limit backoff, and scanner functionality:
+## ❓ Frequently Asked Questions
 
-```bash
-# Run the complete test suite (41 unit & integration tests)
-pytest -v
+**Do I need to know programming?**  
+No. r3x-bugbounty is built for guided use. You can start by following the prompts and reading the reports.
 
-# Run static security audit
-bandit -r r3x/
+**Can I use it on Windows?**  
+Yes. Windows users run r3x-bugbounty through WSL, which lets Windows run Linux applications.
 
-# Run code style and lint check
-ruff check r3x/ tests/
-```
+**What is a multi-agent framework?**  
+It is a setup where several small AI helpers each handle a focused task. The application coordinates them for you.
 
----
+**What can I check with it?**  
+You can use it for security auditing, reconnaissance, vulnerability assessment, and bug bounty preparation.
 
-## 📄 License & Attribution
+**Where do my reports go?**  
+Reports are saved in the application’s results area. Use clear folder names so you can find them later.
 
-Distributed under the **MIT License**. See [LICENSE](LICENSE) for details.
+**Is this only for experts?**  
+No. The app is structured to help average computer users follow a clear path from download to report.
 
-Developed for the cybersecurity community, penetration testers, and ethical Bug Bounty researchers.
+Keywords: autonomous-agents, bug-bounty, cli, cybersecurity, multi-agent, python, reconnaissance, security-auditing, security-tools, vulnerability-assessment, wsl
